@@ -2,44 +2,76 @@ import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { TrendingUp, DollarSign, Users, Package, Plus } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { useNavigate } from "react-router-dom";
+import { apiFetch } from "@/lib/api";
 
 const FarmerDashboard = () => {
+  const navigate = useNavigate();
+  const { data } = useQuery({
+    queryKey: ["farmer-dashboard"],
+    queryFn: () => apiFetch<{ stats: any[]; recentInvestments: any[]; opportunities: any[] }>("/farmer/dashboard"),
+  });
+
+  const { data: inv } = useQuery({
+    queryKey: ["farmer-investments-list"],
+    queryFn: () => apiFetch<{ items: { id: number; name: string; target: number; raised: number; roi?: number }[] }>("/farmer/investments"),
+  });
+
+  const { data: exp } = useQuery({
+    queryKey: ["farmer-expenses-summary"],
+    queryFn: () => apiFetch<{ totals: { totalExpenses: number } }>("/farmer/expenses-summary"),
+  });
+
+  const fmt = (n?: number) => (typeof n === "number" ? `KES ${n.toLocaleString()}` : "—");
+
+  const iconMap: Record<string, any> = {
+    TrendingUp,
+    Users,
+    DollarSign,
+    Package,
+  };
+
+  const totalRaised = (inv?.items || []).reduce((sum, i) => sum + (i.raised || 0), 0);
+  const avgRoi = (inv?.items || []).length
+    ? (inv!.items!.reduce((s, i) => s + (i.roi || 0), 0) / inv!.items!.length)
+    : 0;
+
   const stats = [
     {
       title: "Total Investments",
-      value: "$45,000",
-      change: "+12% from last month",
-      icon: TrendingUp,
+      value: fmt(totalRaised),
+      change: "From your active investments",
+      icon: DollarSign,
       trend: "up",
     },
     {
       title: "Active Investors",
       value: "23",
-      change: "+3 new this month",
+      change: "Based on current seed data",
       icon: Users,
       trend: "up",
     },
     {
-      title: "Monthly Expenses",
-      value: "$8,500",
-      change: "-5% from last month",
+      title: "Total Expenses",
+      value: fmt(exp?.totals.totalExpenses),
+      change: "All investments",
       icon: DollarSign,
       trend: "down",
     },
     {
-      title: "Products Listed",
-      value: "12",
-      change: "2 pending approval",
-      icon: Package,
+      title: "Avg ROI",
+      value: `${avgRoi.toFixed(1)}%`,
+      change: "Net profit over base",
+      icon: TrendingUp,
       trend: "neutral",
     },
-  ];
-
-  const recentInvestments = [
-    { investor: "John Smith", amount: "$5,000", project: "Organic Vegetables Q1", date: "2 days ago" },
-    { investor: "Sarah Johnson", amount: "$3,500", project: "Dairy Expansion", date: "5 days ago" },
-    { investor: "Mike Wilson", amount: "$7,200", project: "Crop Rotation Plan", date: "1 week ago" },
-  ];
+  ].map((s) => ({
+    ...s,
+    icon: iconMap[s.icon.name] || s.icon,
+  }));
+  const recentInvestments = data?.recentInvestments || [];
+  const opportunities = data?.opportunities || [];
 
   return (
     <DashboardLayout role="farmer">
@@ -50,7 +82,7 @@ const FarmerDashboard = () => {
             <h2 className="text-3xl font-bold text-foreground">Welcome back, Farmer!</h2>
             <p className="text-muted-foreground mt-1">Here's what's happening with your farm today</p>
           </div>
-          <Button variant="hero" size="lg">
+          <Button variant="hero" size="lg" onClick={() => navigate("/farmer/investments") }>
             <Plus className="mr-2 h-5 w-5" />
             Create Investment
           </Button>
@@ -110,21 +142,25 @@ const FarmerDashboard = () => {
               <CardDescription>Manage your farm operations</CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
-              <Button variant="outline" className="w-full justify-start">
+              <Button variant="outline" className="w-full justify-start" onClick={() => navigate("/farmer/products") }>
                 <Package className="mr-2 h-4 w-4" />
-                Add New Product
+                Add Product
               </Button>
-              <Button variant="outline" className="w-full justify-start">
+              <Button variant="outline" className="w-full justify-start" onClick={() => navigate("/farmer/expenses") }>
                 <DollarSign className="mr-2 h-4 w-4" />
                 Record Expense
               </Button>
-              <Button variant="outline" className="w-full justify-start">
+              <Button variant="outline" className="w-full justify-start" onClick={() => navigate("/farmer/analytics") }>
                 <TrendingUp className="mr-2 h-4 w-4" />
                 View Analytics
               </Button>
-              <Button variant="outline" className="w-full justify-start">
+              <Button variant="outline" className="w-full justify-start" onClick={() => navigate("/farmer/manage") }>
                 <Users className="mr-2 h-4 w-4" />
-                Contact Investors
+                Manage Investments
+              </Button>
+              <Button variant="outline" className="w-full justify-start" onClick={() => navigate("/farmer/credit") }>
+                <TrendingUp className="mr-2 h-4 w-4" />
+                Credit Scoring
               </Button>
             </CardContent>
           </Card>
@@ -137,14 +173,30 @@ const FarmerDashboard = () => {
             <CardDescription>Projects currently seeking funding</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="text-center py-8 text-muted-foreground">
-              <Package className="h-12 w-12 mx-auto mb-4 opacity-50" />
-              <p>No active opportunities. Create your first investment project!</p>
-              <Button variant="hero" className="mt-4">
-                <Plus className="mr-2 h-4 w-4" />
-                Create Investment
-              </Button>
-            </div>
+            {opportunities.length === 0 ? (
+              <div className="text-center py-8 text-muted-foreground">
+                <Package className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                <p>No active opportunities. Create your first investment project!</p>
+                <Button variant="hero" className="mt-4" onClick={() => navigate("/farmer/investments") }>
+                  <Plus className="mr-2 h-4 w-4" />
+                  Create Investment
+                </Button>
+              </div>
+            ) : (
+              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                {opportunities.map((opp, idx) => (
+                  <Card key={opp.id ?? idx} className="overflow-hidden cursor-pointer" onClick={() => navigate("/investor/browse") }>
+                    <img src={opp.image} alt={opp.name} className="h-40 w-full object-cover" />
+                    <CardHeader>
+                      <CardTitle className="text-lg">{opp.name}</CardTitle>
+                      <CardDescription>
+                        Target: {opp.target} · Raised: {opp.raised}
+                      </CardDescription>
+                    </CardHeader>
+                  </Card>
+                ))}
+              </div>
+            )}
           </CardContent>
         </Card>
       </div>

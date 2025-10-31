@@ -27,6 +27,7 @@ const roleMenuItems = {
     { title: "Dashboard", url: "/investor/dashboard", icon: LayoutDashboard },
     { title: "Browse Farms", url: "/investor/browse", icon: Sprout },
     { title: "My Portfolio", url: "/investor/portfolio", icon: TrendingUp },
+    { title: "My Profile", url: "/investor/profile", icon: User },
   ],
   supplier: [
     { title: "Dashboard", url: "/supplier/dashboard", icon: LayoutDashboard },

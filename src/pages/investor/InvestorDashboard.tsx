@@ -8,7 +8,7 @@ const InvestorDashboard = () => {
   const stats = [
     {
       title: "Total Invested",
-      value: "$85,000",
+      value: "KES 85,000",
       change: "+15% this quarter",
       icon: DollarSign,
     },
@@ -20,38 +20,38 @@ const InvestorDashboard = () => {
     },
     {
       title: "Expected Returns",
-      value: "$12,750",
+      value: "KES 12,750",
       change: "15% avg. ROI",
       icon: TrendingUp,
     },
     {
       title: "Portfolio Value",
-      value: "$97,750",
-      change: "+$12,750 unrealized",
+      value: "KES 97,750",
+      change: "+KES 12,750 unrealized",
       icon: PieChart,
     },
   ];
 
   const portfolio = [
-    { farm: "Green Valley Organic Farm", invested: "$25,000", returns: "18%", status: "Active", progress: 75 },
-    { farm: "Sunrise Dairy Co.", invested: "$15,000", returns: "12%", status: "Active", progress: 60 },
-    { farm: "Mountain Ridge Agriculture", invested: "$20,000", returns: "20%", status: "Active", progress: 85 },
-    { farm: "Coastal Produce Ltd.", invested: "$12,000", returns: "14%", status: "Active", progress: 50 },
+    { farm: "Green Valley Organic Farm", invested: "KES 25,000", returns: "18%", status: "Active", progress: 75 },
+    { farm: "Sunrise Dairy Co.", invested: "KES 15,000", returns: "12%", status: "Active", progress: 60 },
+    { farm: "Mountain Ridge Agriculture", invested: "KES 20,000", returns: "20%", status: "Active", progress: 85 },
+    { farm: "Coastal Produce Ltd.", invested: "KES 12,000", returns: "14%", status: "Active", progress: 50 },
   ];
 
   const opportunities = [
     { 
       farm: "Highland Cattle Ranch", 
-      goal: "$50,000", 
-      raised: "$32,000", 
+      goal: "KES 50,000", 
+      raised: "KES 32,000", 
       investors: 12, 
       returns: "16-18%",
       category: "Livestock"
     },
     { 
       farm: "Valley Vegetable Co-op", 
-      goal: "$30,000", 
-      raised: "$18,500", 
+      goal: "KES 30,000", 
+      raised: "KES 18,500", 
       investors: 8, 
       returns: "14-16%",
       category: "Vegetables"

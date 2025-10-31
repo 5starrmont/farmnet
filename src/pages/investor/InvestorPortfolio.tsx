@@ -75,7 +75,7 @@ const InvestorPortfolio = () => {
               <DollarSign className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">${totalInvested.toLocaleString()}</div>
+              <div className="text-2xl font-bold">KES {totalInvested.toLocaleString()}</div>
               <p className="text-xs text-muted-foreground mt-1">Across {investments.length} farms</p>
             </CardContent>
           </Card>
@@ -88,8 +88,8 @@ const InvestorPortfolio = () => {
               <TrendingUp className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">${totalValue.toLocaleString()}</div>
-              <p className="text-xs text-primary mt-1">+${totalReturns.toLocaleString()}</p>
+              <div className="text-2xl font-bold">KES {totalValue.toLocaleString()}</div>
+              <p className="text-xs text-primary mt-1">+KES {totalReturns.toLocaleString()}</p>
             </CardContent>
           </Card>
 
@@ -147,12 +147,12 @@ const InvestorPortfolio = () => {
                 <div className="grid grid-cols-3 gap-4">
                   <div>
                     <p className="text-sm text-muted-foreground">Invested</p>
-                    <p className="text-lg font-semibold">${investment.invested.toLocaleString()}</p>
+                    <p className="text-lg font-semibold">KES {investment.invested.toLocaleString()}</p>
                   </div>
                   <div>
                     <p className="text-sm text-muted-foreground">Current Value</p>
                     <p className="text-lg font-semibold text-primary">
-                      ${investment.currentValue.toLocaleString()}
+                      KES {investment.currentValue.toLocaleString()}
                     </p>
                   </div>
                   <div>

@@ -5,54 +5,54 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sprout, MapPin, Users, TrendingUp, Search } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { apiFetch } from "@/lib/api";
+import { useNavigate } from "react-router-dom";
+import { useState } from "react";
 
 const InvestorBrowse = () => {
-  const farms = [
-    {
-      name: "Highland Cattle Ranch",
-      location: "Montana, USA",
-      category: "Livestock",
-      goal: 50000,
-      raised: 32000,
-      investors: 12,
-      returns: "16-18%",
-      description: "Sustainable cattle farming with focus on organic practices",
-      verified: true
-    },
-    {
-      name: "Valley Vegetable Co-op",
-      location: "Oregon, USA",
-      category: "Vegetables",
-      goal: 30000,
-      raised: 18500,
-      investors: 8,
-      returns: "14-16%",
-      description: "Community-supported organic vegetable farm",
-      verified: true
-    },
-    {
-      name: "Sunrise Orchard Farms",
-      location: "Washington, USA",
-      category: "Fruits",
-      goal: 45000,
-      raised: 28000,
-      investors: 15,
-      returns: "15-17%",
-      description: "Premium apple and cherry orchard expansion",
-      verified: false
-    },
-    {
-      name: "Coastal Aquaculture",
-      location: "Maine, USA",
-      category: "Aquaculture",
-      goal: 60000,
-      raised: 45000,
-      investors: 20,
-      returns: "18-20%",
-      description: "Sustainable fish farming operation",
-      verified: true
-    },
-  ];
+  const navigate = useNavigate();
+  const [search, setSearch] = useState("");
+  const [category, setCategory] = useState("all");
+  const [status, setStatus] = useState("all"); // all | open | funded
+  const [sort, setSort] = useState("progress");
+  const { data } = useQuery({
+    queryKey: ["browse-investments"],
+    queryFn: () => apiFetch<{ items: { id: number; name: string; target: number; raised: number; image?: string }[] }>("/farmer/investments"),
+  });
+  let farms = (data?.items || []).map(i => ({
+    id: i.id,
+    name: i.name,
+    location: "Kenya",
+    category: /tea/i.test(i.name) ? "Tea" : /dairy/i.test(i.name) ? "Dairy" : /tomato|vegetable/i.test(i.name) ? "Vegetables" : "Agriculture",
+    goal: i.target,
+    raised: i.raised,
+    investors: (i as any).investors || 0,
+    returns: "—",
+    description: "Verified Kenyan farm",
+    verified: true,
+    image: i.image,
+  }));
+
+  // status filter
+  if (status === "open") farms = farms.filter(f => f.raised < f.goal);
+  if (status === "funded") farms = farms.filter(f => f.raised >= f.goal);
+  // filter by search
+  if (search.trim()) {
+    const q = search.toLowerCase();
+    farms = farms.filter(f => f.name.toLowerCase().includes(q) || f.category.toLowerCase().includes(q));
+  }
+  // filter by category
+  if (category !== "all") {
+    farms = farms.filter(f => f.category.toLowerCase() === category);
+  }
+  // sort
+  farms = farms.sort((a, b) => {
+    if (sort === "progress") return (b.raised / b.goal) - (a.raised / a.goal);
+    if (sort === "investors") return b.investors - a.investors;
+    if (sort === "least") return (a.raised / a.goal) - (b.raised / b.goal);
+    return 0;
+  });
 
   return (
     <DashboardLayout role="investor">
@@ -67,30 +67,37 @@ const InvestorBrowse = () => {
             <div className="flex flex-col md:flex-row gap-4">
               <div className="flex-1 relative">
                 <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                <Input placeholder="Search farms..." className="pl-9" />
+                <Input placeholder="Search farms..." className="pl-9" value={search} onChange={(e) => setSearch(e.target.value)} />
               </div>
-              <Select defaultValue="all">
+              <Select value={category} onValueChange={setCategory}>
                 <SelectTrigger className="w-full md:w-48">
                   <SelectValue placeholder="Category" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Categories</SelectItem>
-                  <SelectItem value="livestock">Livestock</SelectItem>
+                  <SelectItem value="tea">Tea</SelectItem>
                   <SelectItem value="vegetables">Vegetables</SelectItem>
-                  <SelectItem value="fruits">Fruits</SelectItem>
                   <SelectItem value="dairy">Dairy</SelectItem>
-                  <SelectItem value="aquaculture">Aquaculture</SelectItem>
                 </SelectContent>
               </Select>
-              <Select defaultValue="returns">
+              <Select value={status} onValueChange={setStatus}>
+                <SelectTrigger className="w-full md:w-48">
+                  <SelectValue placeholder="Status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Statuses</SelectItem>
+                  <SelectItem value="open">Open</SelectItem>
+                  <SelectItem value="funded">Funded</SelectItem>
+                </SelectContent>
+              </Select>
+              <Select value={sort} onValueChange={setSort}>
                 <SelectTrigger className="w-full md:w-48">
                   <SelectValue placeholder="Sort by" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="returns">Highest Returns</SelectItem>
                   <SelectItem value="progress">Most Funded</SelectItem>
+                  <SelectItem value="least">Least Funded</SelectItem>
                   <SelectItem value="investors">Most Investors</SelectItem>
-                  <SelectItem value="newest">Newest</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -99,7 +106,7 @@ const InvestorBrowse = () => {
 
         <div className="grid md:grid-cols-2 gap-6">
           {farms.map((farm, index) => (
-            <Card key={index} className="shadow-soft hover:shadow-medium transition-all border-2 hover:border-primary">
+            <Card key={farm.id ?? index} className="shadow-soft hover:shadow-medium transition-all border-2 hover:border-primary">
               <CardHeader>
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
@@ -122,12 +129,11 @@ const InvestorBrowse = () => {
                 <CardDescription className="mt-2">{farm.description}</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
+                {farm.image && <img src={farm.image} alt={farm.name} className="w-full h-40 object-cover rounded" />}
                 <div>
                   <div className="flex justify-between text-sm mb-2">
                     <span className="text-muted-foreground">Funding Progress</span>
-                    <span className="font-medium">
-                      ${farm.raised.toLocaleString()} / ${farm.goal.toLocaleString()}
-                    </span>
+                    <span className="font-medium">KES {farm.raised.toLocaleString()} / KES {farm.goal.toLocaleString()}</span>
                   </div>
                   <div className="w-full bg-muted rounded-full h-2">
                     <div 
@@ -151,7 +157,7 @@ const InvestorBrowse = () => {
                 </div>
 
                 <div className="flex gap-2 pt-2">
-                  <Button className="flex-1" variant="hero">Invest Now</Button>
+                  <Button className="flex-1" variant="hero" onClick={() => navigate(`/investor/invest/${farm.id}`)}>Invest Now</Button>
                   <Button variant="outline">Details</Button>
                 </div>
               </CardContent>

@@ -4,37 +4,18 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { TrendingUp, Plus, Users, DollarSign } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { apiFetch } from "@/lib/api";
+import { useNavigate } from "react-router-dom";
 
 const FarmerInvestments = () => {
-  const investments = [
-    {
-      title: "Organic Vegetables Q1 2024",
-      goal: 50000,
-      raised: 45000,
-      investors: 23,
-      status: "Active",
-      returns: "18%",
-      deadline: "30 days left"
-    },
-    {
-      title: "Dairy Expansion Project",
-      goal: 75000,
-      raised: 52000,
-      investors: 18,
-      status: "Active",
-      returns: "15%",
-      deadline: "45 days left"
-    },
-    {
-      title: "Crop Rotation Initiative",
-      goal: 30000,
-      raised: 30000,
-      investors: 15,
-      status: "Funded",
-      returns: "20%",
-      deadline: "Completed"
-    },
-  ];
+  const navigate = useNavigate();
+  const { data } = useQuery({
+    queryKey: ["farmer-investments-list"],
+    queryFn: () => apiFetch<{ items: { id: number; name: string; target: number; raised: number; roi?: number; income?: number; expenses?: number; image?: string }[] }>("/farmer/investments"),
+  });
+  const investments = data?.items || [];
+  const fmt = (n?: number) => (typeof n === "number" ? `KES ${n.toLocaleString()}` : "—");
 
   return (
     <DashboardLayout role="farmer">
@@ -44,7 +25,7 @@ const FarmerInvestments = () => {
             <h2 className="text-3xl font-bold text-foreground">Investment Opportunities</h2>
             <p className="text-muted-foreground mt-1">Create and manage funding requests</p>
           </div>
-          <Button variant="hero" size="lg">
+          <Button variant="hero" size="lg" onClick={() => navigate("/farmer/investments/new") }>
             <Plus className="mr-2 h-5 w-5" />
             Create New Investment
           </Button>
@@ -59,8 +40,8 @@ const FarmerInvestments = () => {
               <DollarSign className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">$127,000</div>
-              <p className="text-xs text-muted-foreground mt-1">Across all projects</p>
+              <div className="text-2xl font-bold">{fmt(investments.reduce((s, i) => s + (i.raised || 0), 0))}</div>
+              <p className="text-xs text-muted-foreground mt-1">Across all investments</p>
             </CardContent>
           </Card>
 
@@ -72,38 +53,46 @@ const FarmerInvestments = () => {
               <Users className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">56</div>
-              <p className="text-xs text-muted-foreground mt-1">Active backers</p>
+              <div className="text-2xl font-bold">23</div>
+              <p className="text-xs text-muted-foreground mt-1">Investors (mock)</p>
             </CardContent>
           </Card>
 
           <Card className="shadow-soft">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">
-                Avg Returns
-              </CardTitle>
+              <CardTitle className="text-sm font-medium text-muted-foreground">Total ROI</CardTitle>
               <TrendingUp className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">17.6%</div>
-              <p className="text-xs text-muted-foreground mt-1">Annual ROI</p>
+              {(() => {
+                if (!investments.length) return <><div className="text-2xl font-bold">—</div><p className="text-xs text-muted-foreground mt-1">No data</p></>;
+                const totalNet = investments.reduce((s, i) => s + ((i.income || 0) - (i.expenses || 0)), 0);
+                const totalBase = investments.reduce((s, i) => s + (i.raised || i.target || 0), 0) || 1;
+                const totalRoi = (totalNet / totalBase) * 100;
+                return (
+                  <>
+                    <div className="text-2xl font-bold">{totalRoi.toFixed(1)}%</div>
+                    <p className="text-xs text-muted-foreground mt-1">Net profit over total base (all investments)</p>
+                  </>
+                );
+              })()}
             </CardContent>
           </Card>
         </div>
 
         <div className="space-y-4">
-          {investments.map((investment, index) => (
-            <Card key={index} className="shadow-soft hover:shadow-medium transition-all">
+          {investments.map((investment) => (
+            <Card key={investment.id} className="shadow-soft hover:shadow-medium transition-all">
               <CardHeader>
                 <div className="flex items-start justify-between">
                   <div>
-                    <CardTitle>{investment.title}</CardTitle>
-                    <CardDescription className="mt-2">
-                      {investment.investors} investors • {investment.returns} expected returns
-                    </CardDescription>
+                    <CardTitle>{investment.name}</CardTitle>
+                  <CardDescription className="mt-2">
+                    ROI: {typeof investment.roi === "number" ? `${investment.roi.toFixed(1)}%` : "—"}
+                  </CardDescription>
                   </div>
-                  <Badge variant={investment.status === "Funded" ? "default" : "secondary"}>
-                    {investment.status}
+                  <Badge variant="default">
+                    Funded
                   </Badge>
                 </div>
               </CardHeader>
@@ -112,17 +101,17 @@ const FarmerInvestments = () => {
                   <div className="flex justify-between text-sm mb-2">
                     <span className="text-muted-foreground">Funding Progress</span>
                     <span className="font-medium">
-                      ${investment.raised.toLocaleString()} / ${investment.goal.toLocaleString()}
+                      {fmt(investment.raised)} / {fmt(investment.target)}
                     </span>
                   </div>
-                  <Progress value={(investment.raised / investment.goal) * 100} className="h-2" />
+                  <Progress value={(investment.raised / investment.target) * 100} className="h-2" />
                   <p className="text-xs text-muted-foreground mt-1">
-                    {Math.round((investment.raised / investment.goal) * 100)}% funded • {investment.deadline}
+                    {Math.round((investment.raised / investment.target) * 100)}% funded
                   </p>
                 </div>
                 <div className="flex gap-2">
-                  <Button variant="outline" size="sm">View Details</Button>
-                  <Button variant="outline" size="sm">Manage</Button>
+                  <Button variant="outline" size="sm" onClick={() => navigate(`/farmer/manage/${investment.id}`)}>View Details</Button>
+                  <Button variant="outline" size="sm" onClick={() => navigate(`/farmer/manage/${investment.id}`)}>Manage</Button>
                   <Button variant="outline" size="sm">Analytics</Button>
                 </div>
               </CardContent>
