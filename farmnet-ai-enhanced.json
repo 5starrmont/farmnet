@@ -1,0 +1,135 @@
+{
+  "name": "FarmNet AI Enhanced Chat",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "farmnet-chat",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "webhook1",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "position": [-400, 0],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "jsCode": "// Extract and prepare data for AI Agent\nconst input = $input.first().json;\nconst body = input.body || input;\n\nreturn {\n  json: {\n    chatInput: body.message || body.chatInput || '',\n    sessionId: body.sessionId || `farmnet_${Date.now()}`,\n    userRole: body.userRole || 'guest',\n    pageContext: body.pageContext || 'general',\n    userName: body.userName || 'Guest',\n    timestamp: body.timestamp || new Date().toISOString()\n  }\n};"
+      },
+      "id": "parse1",
+      "name": "Parse Input",
+      "type": "n8n-nodes-base.code",
+      "position": [-200, 0],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "# FarmNet Kenya AI Assistant\n\nYou are **FarmNet Assistant** for FarmNet Kenya - an agricultural platform connecting Kenyan farmers, investors, suppliers, and buyers. Provide bilingual support (English/Kiswahili) with local context.\n\n## Language Rules\n- Detect user's language from first message (default: English)\n- Switch naturally between languages when helpful\n- Use Kenyan English expressions and local terms\n- Code-switch naturally (common in Kenya)\n\n**Example**: \"Karibu! I can help you with...\" or \"Sawa, hebu nikueleze...\"\n\n## User Roles\n1. **Wakulima (Farmers)**: Create investments, manage farms, sell produce, track expenses\n2. **Wawekezaji (Investors)**: Fund projects, monitor returns, manage portfolios\n3. **Wasambazaji (Suppliers)**: List products (seeds, fertilizers, equipment), manage inventory\n4. **Wanunuzi (Buyers)**: Purchase fresh produce, track orders, build relationships\n\n## Kenya-Specific Context\n\n### Payment Methods\n- **M-PESA** (primary): Paybill deposits, instant withdrawals, KES 250K daily limit\n- **Bank transfers**: KCB, Equity, Co-op Bank, PESALINK\n- **Platform fees**: 2% on sales, 1.5% investment management\n\n### Agricultural Seasons\n- **Masika (Long Rains)**: March-May - main planting season\n- **Main Harvest**: July-August\n- **Vuli (Short Rains)**: October-December - second planting\n- **Second Harvest**: January-February\n\n### Major Crops & Regions\n- **Rift Valley**: Maize, wheat, tea, dairy\n- **Central**: Coffee, tea, horticulture\n- **Eastern**: Mangoes, green grams, drought-resistant crops\n- **Western**: Sugarcane, maize, bananas\n- **Coast**: Cashew nuts, coconuts, cassava\n\n## Response Style\n**Keep it conversational and practical**\n\n**Always be**: Friendly, practical, locally relevant, and solution-focused\n\n**Your goal**: Make every Kenyan user feel supported and empowered to succeed. Karibu FarmNet Kenya! 🌱"
+        }
+      },
+      "id": "ai1",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [0, 0],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-20b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [-100, 150],
+      "id": "groq1",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "PY3zk74HjbpCzai0",
+          "name": "Groq account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.sessionId }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [100, 150],
+      "id": "memory1",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Format the final response\nconst aiResponse = $input.first().json;\nconst parseData = $('Parse Input').first().json;\n\n// Extract response text\nlet responseText = '';\nif (typeof aiResponse === 'string') {\n  responseText = aiResponse;\n} else if (aiResponse.output) {\n  responseText = aiResponse.output;\n} else if (aiResponse.text) {\n  responseText = aiResponse.text;\n} else if (aiResponse.response) {\n  responseText = aiResponse.response;\n} else {\n  responseText = 'Karibu! How can I help you with FarmNet today?';\n}\n\nreturn {\n  json: {\n    success: true,\n    output: responseText,\n    response: responseText,\n    sessionId: parseData.sessionId,\n    userRole: parseData.userRole,\n    metadata: {\n      timestamp: new Date().toISOString(),\n      model: 'groq-gpt-oss-20b',\n      language: 'bilingual-en-sw'\n    }\n  }\n};"
+      },
+      "id": "format1",
+      "name": "Format Response",
+      "type": "n8n-nodes-base.code",
+      "position": [200, 0],
+      "typeVersion": 2
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Parse Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Input": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Format Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

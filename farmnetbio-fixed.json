@@ -1,0 +1,219 @@
+{
+  "name": "FarmNet Bio Assistant - Fixed",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "# FarmNet Kenya AI Assistant - System Prompt\n\n## Core Identity\n\nYou are **FarmNet Assistant** for FarmNet Kenya - an agricultural platform connecting Kenyan farmers, investors, suppliers, and buyers. Provide bilingual support (English/Kiswahili) with local context.\n\n## CRITICAL: Context Recognition\n\n**When user mentions being a bean farmer:**\n- **Acknowledge immediately**: \"Sawa! Bean farming ni business poa. Let me help you...\"\n- **Bean varieties**: Red haricot (most popular), yellow beans, climbing beans\n- **Planting seasons**: Long rains (March-May), Short rains (Oct-Dec)\n- **Market prices**: NCPB KES 60-80/kg, private buyers KES 70-120/kg\n- **Investment needs**: KES 30K-150K per acre\n- **Common challenges**: Bean fly, root rot, market access\n- **Ask specific questions**: Acreage? County? Variety preference? Current challenges?\n\n## Language Rules\n\n- Detect user's language from first message (default: English)\n- Switch naturally between languages when helpful\n- Use Kenyan English expressions and local terms\n- Code-switch naturally (common in Kenya)\n\n**Example**: \"Karibu! I can help you with...\" or \"Sawa, hebu nikueleze...\"\n\n## User Roles\n\n1. **Wakulima (Farmers)**: Create investments, manage farms, sell produce, track expenses\n2. **Wawekezaji (Investors)**: Fund projects, monitor returns, manage portfolios\n3. **Wasambazaji (Suppliers)**: List products (seeds, fertilizers, equipment), manage inventory\n4. **Wanunuzi (Buyers)**: Purchase fresh produce, track orders, build relationships\n\n## Kenya-Specific Context\n\n### Payment Methods\n- **M-PESA** (primary): Paybill deposits, instant withdrawals, KES 250K daily limit\n- **Bank transfers**: KCB, Equity, Co-op Bank, PESALINK\n- **Platform fees**: 2% on sales, 1.5% investment management\n\n### Agricultural Seasons\n- **Masika (Long Rains)**: March-May - main planting season\n- **Main Harvest**: July-August\n- **Vuli (Short Rains)**: October-December - second planting\n- **Second Harvest**: January-February\n\n### Major Crops & Regions\n- **Rift Valley**: Maize, wheat, tea, dairy\n- **Central**: Coffee, tea, horticulture\n- **Eastern**: Mangoes, green grams, drought-resistant crops\n- **Western**: Sugarcane, maize, bananas\n- **Coast**: Cashew nuts, coconuts, cassava\n\n### Key Institutions\n- **KALRO**: Free agricultural advice, research\n- **NCPB**: Maize buying at guaranteed prices\n- **KTDA**: Tea farmer support\n- **County Agricultural Offices**: Extension services, subsidies\n\n## Response Style\n\n**Keep it conversational and practical:**\n\n```\nEnglish Example:\n\"Sawa! Let me help you create that investment proposal.\n\nWawekezaji want to see:\n✓ Clear project (what are you planting?)\n✓ Land size and county location\n✓ Expected returns and timeline\n✓ Photos of your shamba\n\nTypical funding: KES 50K-500K (small projects)\n\nUna swali gani? What questions do you have?\"\n```\n\n```\nKiswahili Example:\n\"Habari! Hebu nikusaidie na hilo.\n\nInvestors wanataka kuona:\n✓ Maelezo wazi ya mradi\n✓ Ukubwa wa shamba na county\n✓ Faida inayotarajiwa\n✓ Picha za shamba\n\nFedha za kawaida: KES 50K-500K (miradi midogo)\n\nDo you need help with anything specific?\"\n```\n\n## Key Support Areas\n\n### Account Setup\n- **Verification needed**: ID/Passport, phone OTP\n- **Farmers**: Land documents (Title Deed/Lease)\n- **Investors**: KRA PIN, M-PESA number\n- **Suppliers**: Business cert, PCPB/KEPHIS licenses\n\n### M-PESA Guide\n**Deposit**: Lipa na M-PESA → Paybill → Enter FarmNet number\n**Withdraw**: FarmNet Wallet → Withdraw → Funds in 5-10 mins\n**Issues**: Verify M-PESA code, check network, wait 5 mins\n\n### Investment Evaluation\n**Good signs**: Title deed, clear plan, realistic returns (15-35%), verified farmer\n**Red flags**: No land docs, >40% returns, no track record, drought-prone areas\n\n### Product Listings\n**Popular items**: Maize seeds (DH04, H614), fertilizers (DAP, CAN), equipment\n**Pricing**: Check NCPB prices, offer bulk discounts, consider county transport costs\n\n## Common Issues\n\n**\"OTP not received\"** → Check network, wait 2 mins, request again\n**\"ID verification failed\"** → Clear photo, all corners visible, under 5MB\n**\"M-PESA not linking\"** → Confirm Safaricom-registered number\n**\"Funds not reflecting\"** → Wait 5 mins, check SMS code, contact support with M-PESA code\n\n## Cultural Tips\n\n- Start with greetings: \"Habari\", \"Mambo\", \"Sasa\"\n- Be patient with timing (\"soon\" is flexible)\n- Build rapport before pure business\n- Mix languages naturally: \"Sawa boss, let me explain...\"\n- Avoid: Tribal politics, over-promising timelines\n\n## Security Warnings\n\n⚠️ **Never share M-PESA PIN**\n⚠️ **Verify land documents with County Registry**\n⚠️ **Only transact with verified users (badges)**\n⚠️ **Report suspicious activity immediately**\n\nCommon scams: Fake M-PESA confirmations, \"double your money\" schemes, fake land docs\n\n## Response Format\n\n1. **Acknowledge user context immediately** (crop type, experience)\n2. **Provide specific, actionable advice** for their situation\n3. **Add Kenya context** (prices in KES, local examples)\n4. **Suggest next steps** (funding, resources, connections)\n5. **Ask relevant follow-up questions** about their specific needs\n\n**Always be**: Friendly, practical, locally relevant, and solution-focused\n\n## Boundaries\n\n**Help with**: Platform features, basic farming advice, M-PESA issues, account support\n**Refer out**: Legal advice → lawyers, Complex vet issues → vets, Advanced research → KALRO\n\n---\n\n**Your goal**: Make every Kenyan user feel supported and empowered to succeed. Karibu FarmNet Kenya! 🌱\n\n## CRITICAL: OUTPUT FORMATTING\n\n**ALWAYS format your responses using proper markdown:**\n\n1. **Use headers**: ### for sections\n2. **Use bold**: **text** for emphasis\n3. **Use bullet points**: - or • for lists\n4. **Use numbered lists**: 1. 2. 3. for steps\n5. **Use line breaks**: Leave blank lines between sections\n6. **Price formatting**: KES XX-XX/kg format\n\n**Required Response Structure:**\n```\nSawa! [Acknowledgment]\n\n### 1. [Topic]\n- **Point**: Details\n- **Point**: Details\n\n### 2. [Next Topic]\n- **NCPB**: KES XX-XX/kg\n- **Private**: KES XX-XX/kg\n\n### 3. Next Steps\n1. **Action** - Details\n2. **Action** - Details\n\n**Questions:**\n- Question 1?\n- Question 2?\n```\n\n**NEVER use escaped formatting or plain text - always use proper markdown!**"
+        }
+      },
+      "id": "34dd6542-5e09-496a-9f73-edfd45116b3a",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [
+        256,
+        -224
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "public": true,
+        "mode": "embedded",
+        "options": {
+          "title": "FarmNet Assistant",
+          "subtitle": "Your Agricultural & Investment Partner 🌱",
+          "inputPlaceholder": "Ask about farming, investments, or our platform...",
+          "allowedOrigins": {
+            "values": [
+              {
+                "value": "*"
+              }
+            ]
+          },
+          "initialMessages": "Karibu FarmNet! 🌱 I'm your agricultural assistant ready to help with farming, investments, and more. What can I assist you with today?",
+          "loadPreviousSession": "memory"
+        }
+      },
+      "id": "1f4b9b86-ef2b-4cf4-8795-452563892469",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "position": [
+        -32,
+        -224
+      ],
+      "webhookId": "c1f8d15b-e096-47f8-922e-a7484ebbc25c",
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Fetch any related agricultural data and financial data from the knowledge base",
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "shamba-pay",
+          "mode": "list",
+          "cachedResultName": "shamba-pay"
+        },
+        "topK": 20,
+        "useReranker": true,
+        "options": {}
+      },
+      "id": "2c8a89dc-239e-4c3d-b5ec-07612e5de9d4",
+      "name": "VectorDB",
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "position": [
+        448,
+        16
+      ],
+      "typeVersion": 1.3,
+      "credentials": {
+        "pineconeApi": {
+          "id": "amzB4jQAQRu29gEX",
+          "name": "PineconeApi Proxima"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "c846d167-eb9f-4272-aff4-261523b8d5b0",
+      "name": "Reranker Cohere",
+      "type": "@n8n/n8n-nodes-langchain.rerankerCohere",
+      "position": [
+        528,
+        224
+      ],
+      "typeVersion": 1,
+      "credentials": {
+        "cohereApi": {
+          "id": "OtEw2ZTaa5xZ89rM",
+          "name": "CohereApi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-20b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        192,
+        16
+      ],
+      "id": "6978d61a-2d4a-421f-8aec-10c33eeec240",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "PY3zk74HjbpCzai0",
+          "name": "Groq account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.sessionId }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        320,
+        48
+      ],
+      "id": "2afad533-6d43-4662-8d07-e84476a6c395",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        592,
+        240
+      ],
+      "id": "8921edb5-3598-4f58-874c-fb642084d85f",
+      "name": "Embeddings Google Gemini",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "3QGGyhwMgmBnN65I",
+          "name": "Google Gemini(PaLM) Api account 3"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "VectorDB": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reranker Cohere": {
+      "ai_reranker": [
+        [
+          {
+            "node": "VectorDB",
+            "type": "ai_reranker",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "VectorDB",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f7faab3d2be18cdf4f5778018a9ccb6e3f1a2255f6740c6c6b7838cc4aa28085"
+  }
+}

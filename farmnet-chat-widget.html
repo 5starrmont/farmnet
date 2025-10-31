@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FarmNet Chat Assistant</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f7fa;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #16a085, #27ae60);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-size: 2rem;
+        }
+        
+        .header p {
+            margin: 10px 0 0 0;
+            opacity: 0.9;
+        }
+        
+        .chat-container {
+            padding: 20px;
+            min-height: 500px;
+        }
+        
+        /* Custom CSS for n8n chat widget */
+        n8n-chat {
+            --chat-window-width: 100%;
+            --chat-window-height: 500px;
+            --chat-window-border-radius: 8px;
+            --chat-message-bot-background: #16a085;
+            --chat-message-user-background: #3498db;
+            --chat-input-border-color: #16a085;
+            --chat-input-focus-border-color: #27ae60;
+            --chat-header-background: #16a085;
+        }
+        
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+        }
+        
+        .feature {
+            text-align: center;
+            padding: 15px;
+        }
+        
+        .feature h3 {
+            color: #16a085;
+            margin-bottom: 10px;
+        }
+        
+        .footer {
+            background: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌱 FarmNet Assistant</h1>
+            <p>Your Agricultural & Investment Partner in Kenya</p>
+        </div>
+        
+        <div class="chat-container">
+            <n8n-chat 
+                webhookUrl="https://n8n.ndovu.guru/webhook/c1f8d15b-e096-47f8-922e-a7484ebbc25c/chat"
+                webhookConfig='{"headers": {}}'
+                chatInputKey="chatInput"
+                chatSessionKey="sessionId"
+                defaultLanguage="en"
+                showWelcomeScreen="true"
+                showInputBox="true"
+                allowFileUploads="false"
+                allowedFilesMimeTypes=""
+                maxFileSizeLimit="16"
+                subtitle="Ask me about farming, investments, or our platform"
+                inputPlaceholder="Type your question here..."
+                loadPreviousSession="true"
+                chatWindowOpen="true"
+                displayStyle="fullscreen">
+            </n8n-chat>
+        </div>
+        
+        <div class="features">
+            <div class="feature">
+                <h3>🌾 Farming Guidance</h3>
+                <p>Get expert advice on crops, seasons, and agricultural best practices in Kenya</p>
+            </div>
+            <div class="feature">
+                <h3>💰 Investment Opportunities</h3>
+                <p>Connect with investors and explore funding options for your agricultural projects</p>
+            </div>
+            <div class="feature">
+                <h3>📱 M-PESA Integration</h3>
+                <p>Seamless payment solutions tailored for Kenyan farmers and investors</p>
+            </div>
+            <div class="feature">
+                <h3>🗣️ Bilingual Support</h3>
+                <p>Chat in English or Kiswahili - our assistant understands both languages</p>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>&copy; 2024 FarmNet Kenya. Empowering farmers across Kenya 🇰🇪</p>
+        </div>
+    </div>
+
+    <!-- Load n8n chat widget -->
+    <script type="module">
+        import { createChat } from 'https://cdn.jsdelivr.net/npm/@n8n/chat/dist/chat.bundle.es.js';
+        
+        createChat({
+            webhookUrl: 'https://n8n.ndovu.guru/webhook/c1f8d15b-e096-47f8-922e-a7484ebbc25c/chat',
+            webhookConfig: {
+                headers: {}
+            },
+            target: 'n8n-chat',
+            mode: 'fullscreen',
+            chatInputKey: 'chatInput',
+            chatSessionKey: 'sessionId',
+            defaultLanguage: 'en',
+            showWelcomeScreen: true,
+            showInputBox: true,
+            allowFileUploads: false,
+            loadPreviousSession: true,
+            chatWindowOpen: true,
+            initialMessages: [
+                'Karibu FarmNet! 🌱 I\'m your agricultural assistant ready to help with farming, investments, and more. What can I assist you with today?'
+            ],
+            theme: {
+                primaryColor: '#16a085',
+                secondaryColor: '#27ae60',
+                textColor: '#2c3e50',
+                backgroundColor: '#ffffff'
+            }
+        });
+    </script>
+</body>
+</html>

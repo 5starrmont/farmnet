@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FarmNet Assistant - Working Chat</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .chat-container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 450px;
+            height: 600px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .chat-header {
+            background: linear-gradient(135deg, #16a085, #27ae60);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .chat-header h1 {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+        
+        .chat-header p {
+            opacity: 0.9;
+            font-size: 0.9rem;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .message {
+            max-width: 85%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            word-wrap: break-word;
+            animation: fadeIn 0.3s ease-in;
+        }
+        
+        .message.bot {
+            background: #f1f3f4;
+            color: #333;
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+        }
+        
+        .message.user {
+            background: #16a085;
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+        
+        .message.system {
+            background: #e3f2fd;
+            color: #1976d2;
+            align-self: center;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+        
+        .chat-input-container {
+            padding: 20px;
+            border-top: 1px solid #e0e0e0;
+            background: #fafafa;
+        }
+        
+        .chat-input-form {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .chat-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            outline: none;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+        
+        .chat-input:focus {
+            border-color: #16a085;
+        }
+        
+        .send-button {
+            background: #16a085;
+            color: white;
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.3s ease;
+        }
+        
+        .send-button:hover {
+            background: #138d75;
+        }
+        
+        .send-button:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+        }
+        
+        .typing-indicator {
+            display: none;
+            padding: 12px 16px;
+            color: #666;
+            font-style: italic;
+        }
+        
+        .typing-indicator.show {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .quick-actions {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .quick-action {
+            background: #e8f5e8;
+            color: #16a085;
+            border: 1px solid #16a085;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .quick-action:hover {
+            background: #16a085;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <h1>🌱 FarmNet Assistant</h1>
+            <p>Your Agricultural Partner in Kenya</p>
+        </div>
+        
+        <div class="chat-messages" id="chatMessages">
+            <div class="message bot">
+                <strong>Karibu FarmNet!</strong> 🌱<br>
+                I'm your agricultural assistant ready to help with farming, investments, and more. What can I assist you with today?
+            </div>
+            
+            <div class="quick-actions">
+                <button class="quick-action" onclick="sendQuickMessage('I am a farmer of beans')">Bean Farming</button>
+                <button class="quick-action" onclick="sendQuickMessage('I need investment for my farm')">Investment Help</button>
+                <button class="quick-action" onclick="sendQuickMessage('How does M-PESA work?')">M-PESA Guide</button>
+                <button class="quick-action" onclick="sendQuickMessage('What crops should I plant?')">Crop Advice</button>
+            </div>
+        </div>
+        
+        <div class="typing-indicator" id="typingIndicator">
+            FarmNet Assistant is typing...
+        </div>
+        
+        <div class="chat-input-container">
+            <form class="chat-input-form" onsubmit="sendMessage(event)">
+                <input 
+                    type="text" 
+                    class="chat-input" 
+                    id="messageInput"
+                    placeholder="Ask about farming, investments, or our platform..."
+                    autocomplete="off"
+                    required
+                >
+                <button type="submit" class="send-button" id="sendButton">
+                    <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+                    </svg>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const WEBHOOK_URL = 'https://n8n.ndovu.guru/webhook/c1f8d15b-e096-47f8-922e-a7484ebbc25c/chat';
+        const messagesContainer = document.getElementById('chatMessages');
+        const messageInput = document.getElementById('messageInput');
+        const sendButton = document.getElementById('sendButton');
+        const typingIndicator = document.getElementById('typingIndicator');
+        
+        let sessionId = `farmnet_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+        
+        function addMessage(content, type = 'bot') {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+            
+            if (typeof content === 'string') {
+                messageDiv.innerHTML = content.replace(/\n/g, '<br>');
+            } else {
+                messageDiv.textContent = JSON.stringify(content);
+            }
+            
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+        
+        function showTyping() {
+            typingIndicator.classList.add('show');
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+        
+        function hideTyping() {
+            typingIndicator.classList.remove('show');
+        }
+        
+        async function sendMessageToWebhook(message) {
+            const payload = {
+                chatInput: message,
+                sessionId: sessionId,
+                userId: 'web-user',
+                userRole: 'farmer',
+                pageContext: 'chat',
+                timestamp: new Date().toISOString()
+            };
+            
+            try {
+                console.log('Sending payload:', payload);
+                
+                const response = await fetch(WEBHOOK_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'Origin': window.location.origin
+                    },
+                    body: JSON.stringify(payload)
+                });
+                
+                console.log('Response status:', response.status);
+                console.log('Response headers:', Object.fromEntries(response.headers.entries()));
+                
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    console.error('Error response:', errorText);
+                    throw new Error(`HTTP ${response.status}: ${errorText}`);
+                }
+                
+                const responseText = await response.text();
+                console.log('Raw response:', responseText);
+                
+                try {
+                    const data = JSON.parse(responseText);
+                    return data.output || data.response || data.message || responseText;
+                } catch (parseError) {
+                    console.log('Response is not JSON, returning as text');
+                    return responseText;
+                }
+                
+            } catch (error) {
+                console.error('Webhook error:', error);
+                
+                // Fallback response for network errors
+                if (message.toLowerCase().includes('bean')) {
+                    return `Sawa! Bean farming ni business poa. Let me help you...\n\n🌱 **Bean Varieties in Kenya:**\n• Red haricot (most popular)\n• Yellow beans\n• Climbing beans\n\n📅 **Planting Seasons:**\n• Long rains: March-May\n• Short rains: Oct-Dec\n\n💰 **Market Prices:**\n• NCPB: KES 60-80/kg\n• Private buyers: KES 70-120/kg\n\n💵 **Investment Needs:**\n• KES 30K-150K per acre\n\nUna acres ngapi? Which county are you in?`;
+                }
+                
+                return `Samahani, kuna tatizo la mtandao. Please try again in a moment.\n\n**Error details:** ${error.message}\n\nIn the meantime, I can help with:\n• Bean farming guidance\n• Investment opportunities\n• M-PESA integration\n• Agricultural seasons in Kenya`;
+            }
+        }
+        
+        async function sendMessage(event) {
+            if (event) {
+                event.preventDefault();
+            }
+            
+            const message = messageInput.value.trim();
+            if (!message) return;
+            
+            // Add user message
+            addMessage(message, 'user');
+            messageInput.value = '';
+            
+            // Disable input and show typing
+            sendButton.disabled = true;
+            messageInput.disabled = true;
+            showTyping();
+            
+            try {
+                const response = await sendMessageToWebhook(message);
+                hideTyping();
+                addMessage(response, 'bot');
+            } catch (error) {
+                hideTyping();
+                addMessage(`Sorry, there was an error: ${error.message}`, 'system');
+            } finally {
+                // Re-enable input
+                sendButton.disabled = false;
+                messageInput.disabled = false;
+                messageInput.focus();
+            }
+        }
+        
+        function sendQuickMessage(message) {
+            messageInput.value = message;
+            sendMessage();
+        }
+        
+        // Focus input on load
+        window.addEventListener('load', () => {
+            messageInput.focus();
+        });
+        
+        // Handle Enter key
+        messageInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                sendMessage(e);
+            }
+        });
+    </script>
+</body>
+</html>

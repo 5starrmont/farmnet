@@ -1,0 +1,41 @@
+{
+  "name": "FarmNet Simple Chat",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "farmnet-chat",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "webhook1",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "position": [0, 0],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\nconst message = input.body?.message || input.message || 'Hello';\n\nreturn {\n  json: {\n    success: true,\n    output: `Karibu! I received your message: \"${message}\". I'm FarmNet Assistant, ready to help you with farming, investments, and more. How can I assist you today?`,\n    response: `Karibu! I received your message: \"${message}\". I'm FarmNet Assistant, ready to help you with farming, investments, and more. How can I assist you today?`,\n    sessionId: input.body?.sessionId || 'test-session',\n    metadata: {\n      timestamp: new Date().toISOString(),\n      status: 'success'\n    }\n  }\n};"
+      },
+      "id": "code1",
+      "name": "Simple Response",
+      "type": "n8n-nodes-base.code",
+      "position": [200, 0],
+      "typeVersion": 2
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Simple Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
