@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="12" fill="#ffffff"/>
+  <g transform="translate(8,8)" fill="none" stroke="#16a34a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <!-- stem -->
+    <path d="M24 40c0-6 0-12 4-18"/>
+    <!-- left leaf -->
+    <path d="M20 26c-6 0-12-3-14-8 7-1 13 1 16 5"/>
+    <!-- right leaf -->
+    <path d="M28 22c3-4 9-6 16-5-2 5-8 8-14 8"/>
+    <!-- base ground -->
+    <path d="M12 44c8-4 20-4 28 0"/>
+  </g>
+</svg>
+
