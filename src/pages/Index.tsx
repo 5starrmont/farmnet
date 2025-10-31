@@ -1,10 +1,23 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Link } from "react-router-dom";
+import { useEffect } from "react";
+import { useAuth } from "@/hooks/useAuth";
+import { useUserRole } from "@/hooks/useUserRole";
+import { useNavigate } from "react-router-dom";
 import { Sprout, TrendingUp, Package, ShoppingCart, Shield, Users } from "lucide-react";
 import heroImage from "@/assets/hero-farmland.jpg";
 
 const Index = () => {
+  const { user } = useAuth();
+  const { role } = useUserRole();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (user && role) {
+      navigate(`/${role}/dashboard`);
+    }
+  }, [user, role, navigate]);
   const features = [
     {
       icon: Sprout,

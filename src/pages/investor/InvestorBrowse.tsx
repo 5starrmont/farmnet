@@ -5,49 +5,63 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sprout, MapPin, Users, TrendingUp, Search } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
-import { apiFetch } from "@/lib/api";
+import { useState, useEffect } from "react";
+import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
-import { useState } from "react";
+import { formatKES } from "@/lib/utils/currency";
 
 const InvestorBrowse = () => {
   const navigate = useNavigate();
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
-  const [status, setStatus] = useState("all"); // all | open | funded
+  const [status, setStatus] = useState("all");
   const [sort, setSort] = useState("progress");
-  const { data } = useQuery({
-    queryKey: ["browse-investments"],
-    queryFn: () => apiFetch<{ items: { id: number; name: string; target: number; raised: number; image?: string }[] }>("/farmer/investments"),
-  });
-  let farms = (data?.items || []).map(i => ({
-    id: i.id,
-    name: i.name,
-    location: "Kenya",
-    category: /tea/i.test(i.name) ? "Tea" : /dairy/i.test(i.name) ? "Dairy" : /tomato|vegetable/i.test(i.name) ? "Vegetables" : "Agriculture",
-    goal: i.target,
-    raised: i.raised,
-    investors: (i as any).investors || 0,
-    returns: "—",
-    description: "Verified Kenyan farm",
-    verified: true,
-    image: i.image,
-  }));
+  const [farms, setFarms] = useState<any[]>([]);
 
+  useEffect(() => {
+    const fetchInvestments = async () => {
+      const { data } = await supabase
+        .from("investments")
+        .select("*")
+        .eq("status", "active");
+
+      if (data) {
+        setFarms(data.map(inv => ({
+          id: inv.id,
+          name: inv.name,
+          location: inv.location || "Kenya",
+          category: inv.crop || "Agriculture",
+          goal: inv.target_amount,
+          raised: inv.raised_amount,
+          investors: 0,
+          returns: "—",
+          description: inv.description || "Verified farm",
+          verified: true,
+          image: inv.image_url,
+        })));
+      }
+    };
+
+    fetchInvestments();
+  }, []);
+
+  // Apply filters
+  let filteredFarms = farms;
+  
   // status filter
-  if (status === "open") farms = farms.filter(f => f.raised < f.goal);
-  if (status === "funded") farms = farms.filter(f => f.raised >= f.goal);
+  if (status === "open") filteredFarms = filteredFarms.filter(f => f.raised < f.goal);
+  if (status === "funded") filteredFarms = filteredFarms.filter(f => f.raised >= f.goal);
   // filter by search
   if (search.trim()) {
     const q = search.toLowerCase();
-    farms = farms.filter(f => f.name.toLowerCase().includes(q) || f.category.toLowerCase().includes(q));
+    filteredFarms = filteredFarms.filter(f => f.name.toLowerCase().includes(q) || f.category.toLowerCase().includes(q));
   }
   // filter by category
   if (category !== "all") {
-    farms = farms.filter(f => f.category.toLowerCase() === category);
+    filteredFarms = filteredFarms.filter(f => f.category.toLowerCase() === category);
   }
   // sort
-  farms = farms.sort((a, b) => {
+  filteredFarms = filteredFarms.sort((a, b) => {
     if (sort === "progress") return (b.raised / b.goal) - (a.raised / a.goal);
     if (sort === "investors") return b.investors - a.investors;
     if (sort === "least") return (a.raised / a.goal) - (b.raised / b.goal);
@@ -105,7 +119,7 @@ const InvestorBrowse = () => {
         </Card>
 
         <div className="grid md:grid-cols-2 gap-6">
-          {farms.map((farm, index) => (
+          {filteredFarms.map((farm, index) => (
             <Card key={farm.id ?? index} className="shadow-soft hover:shadow-medium transition-all border-2 hover:border-primary">
               <CardHeader>
                 <div className="flex items-start justify-between">
@@ -133,7 +147,7 @@ const InvestorBrowse = () => {
                 <div>
                   <div className="flex justify-between text-sm mb-2">
                     <span className="text-muted-foreground">Funding Progress</span>
-                    <span className="font-medium">KES {farm.raised.toLocaleString()} / KES {farm.goal.toLocaleString()}</span>
+                    <span className="font-medium">{formatKES(farm.raised)} / {formatKES(farm.goal)}</span>
                   </div>
                   <div className="w-full bg-muted rounded-full h-2">
                     <div 

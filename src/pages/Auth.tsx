@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate, useSearchParams, Link } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -28,25 +29,35 @@ const Auth = () => {
     e.preventDefault();
     setIsLoading(true);
 
-    // Simulate authentication
-    setTimeout(() => {
-      toast({
-        title: "Welcome back!",
-        description: "You have successfully signed in.",
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
       });
-      
-      // Route based on role
-      const dashboardRoutes: Record<string, string> = {
-        farmer: "/farmer/dashboard",
-        investor: "/investor/dashboard",
-        supplier: "/supplier/dashboard",
-        buyer: "/buyer/dashboard",
-        admin: "/admin/dashboard",
-      };
-      
-      navigate(dashboardRoutes[role] || "/farmer/dashboard");
+
+      if (error) throw error;
+
+      if (data.user) {
+        // Get user role
+        const { data: roleData } = await supabase
+          .from("user_roles")
+          .select("role")
+          .eq("user_id", data.user.id)
+          .single();
+
+        if (roleData) {
+          navigate(`/${roleData.role}/dashboard`);
+        }
+      }
+    } catch (error: any) {
+      toast({
+        title: "Sign in failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    } finally {
       setIsLoading(false);
-    }, 1000);
+    }
   };
 
   const handleSignUp = async (e: React.FormEvent) => {
@@ -61,10 +72,10 @@ const Auth = () => {
       return;
     }
 
-    if (password.length < 8) {
+    if (password.length < 6) {
       toast({
         title: "Error",
-        description: "Password must be at least 8 characters long",
+        description: "Password must be at least 6 characters long",
         variant: "destructive",
       });
       return;
@@ -72,23 +83,44 @@ const Auth = () => {
 
     setIsLoading(true);
 
-    // Simulate registration
-    setTimeout(() => {
-      toast({
-        title: "Account created!",
-        description: "Welcome to FarmNet. Let's get started.",
+    try {
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          emailRedirectTo: `${window.location.origin}/`,
+          data: {
+            full_name: fullName,
+          },
+        },
       });
-      
-      const dashboardRoutes: Record<string, string> = {
-        farmer: "/farmer/dashboard",
-        investor: "/investor/dashboard",
-        supplier: "/supplier/dashboard",
-        buyer: "/buyer/dashboard",
-      };
-      
-      navigate(dashboardRoutes[role] || "/farmer/dashboard");
+
+      if (error) throw error;
+
+      if (data.user) {
+        // Insert user role
+        const { error: roleError } = await supabase
+          .from("user_roles")
+          .insert([{ user_id: data.user.id, role: role as any }]);
+
+        if (roleError) throw roleError;
+
+        toast({
+          title: "Account created!",
+          description: "Redirecting to your dashboard...",
+        });
+
+        navigate(`/${role}/dashboard`);
+      }
+    } catch (error: any) {
+      toast({
+        title: "Sign up failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    } finally {
       setIsLoading(false);
-    }, 1000);
+    }
   };
 
   return (

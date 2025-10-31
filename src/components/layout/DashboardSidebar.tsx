@@ -11,6 +11,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { Sprout, LayoutDashboard, User, TrendingUp, DollarSign, Package, ShoppingCart, LogOut } from "lucide-react";
+import { useAuth } from "@/hooks/useAuth";
 
 interface DashboardSidebarProps {
   role: "farmer" | "investor" | "supplier" | "buyer" | "admin";
@@ -48,8 +49,13 @@ const roleMenuItems = {
 
 export function DashboardSidebar({ role }: DashboardSidebarProps) {
   const { state } = useSidebar();
+  const { signOut } = useAuth();
   const items = roleMenuItems[role];
   const isCollapsed = state === "collapsed";
+
+  const handleSignOut = async () => {
+    await signOut();
+  };
 
   return (
     <Sidebar collapsible="icon">
@@ -94,11 +100,9 @@ export function DashboardSidebar({ role }: DashboardSidebarProps) {
           <SidebarGroupContent>
             <SidebarMenu>
               <SidebarMenuItem>
-                <SidebarMenuButton asChild>
-                  <NavLink to="/auth" className="hover:bg-sidebar-accent/50 text-destructive">
-                    <LogOut className="h-4 w-4" />
-                    {!isCollapsed && <span>Sign Out</span>}
-                  </NavLink>
+                <SidebarMenuButton onClick={handleSignOut} className="hover:bg-sidebar-accent/50 text-destructive cursor-pointer">
+                  <LogOut className="h-4 w-4" />
+                  {!isCollapsed && <span>Sign Out</span>}
                 </SidebarMenuButton>
               </SidebarMenuItem>
             </SidebarMenu>
